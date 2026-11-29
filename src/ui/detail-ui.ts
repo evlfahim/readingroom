@@ -1,6 +1,7 @@
 // Article detail UI: renders one article with highlights and notes.
 import { Article, Highlight, Note, Tag } from '../core/model';
 import { escapeHtml } from './dom';
+import { renderNotes } from './notes-ui';
 
 const STATUSES = ['unread', 'reading', 'done', 'archived'];
 
@@ -11,11 +12,6 @@ export function renderDetail(article: Article, highlights: Highlight[], notes: N
     <blockquote>${escapeHtml(h.quote)}</blockquote>
     ${h.note ? `<p class="rr-note">${escapeHtml(h.note)}</p>` : ''}
     <small>${escapeHtml(h.createdAt)}</small>
-  </li>`).join('');
-  const nt = notes.map((n) => `
-  <li class="rr-note-card" data-id="${escapeHtml(n.id)}">
-    <p>${escapeHtml(n.body)}</p>
-    <small>updated ${escapeHtml(n.updatedAt)}</small>
   </li>`).join('');
   return `
 <header class="rr-detail-head">
@@ -53,7 +49,7 @@ export function renderDetail(article: Article, highlights: Highlight[], notes: N
 </section>
 <section class="rr-section">
   <h2>Notes</h2>
-  ${nt ? `<ul class="rr-notes-list">${nt}</ul>` : '<p class="rr-empty">No notes yet.</p>'}
+  ${renderNotes(notes)}
   <form class="rr-note-form" data-id="${escapeHtml(article.id)}">
     <textarea name="body" placeholder="Write a note…" required></textarea>
     <button type="submit">Add note</button>
