@@ -38,6 +38,6 @@ Keep core logic (library, highlights, notes, search, export) in a framework-free
 - [x] 11. Add a local dev server and a production build that runs fully offline
 - [x] 12. Write the README with how to run it and how to turn it into an Obsidian/browser plugin
 - [x] 13. Fix OPML export/import to nest notes (articles → highlights → notes) and restore notes on import
-- [ ] 14. Remove dead code (src/ui/notes-ui.ts or wire it in) and smoke-test leftovers in src/core/index.ts
+- [x] 14. Remove dead code (src/ui/notes-ui.ts or wire it in) and smoke-test leftovers in src/core/index.ts
 - [ ] 15. Add real icons to public/manifest.webmanifest and verify PWA installability
 - [ ] 16. Add delete/edit UI for articles, highlights and notes in the detail view
