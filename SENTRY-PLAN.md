@@ -35,5 +35,5 @@ Keep core logic (library, highlights, notes, search, export) in a framework-free
 - [x] 8. Build the offline web UI (list, detail, search, export) on top of the core package
 - [x] 9. Add Obsidian-compatible Markdown export and a thin plugin wrapper around the core package
 - [x] 10. Add end-to-end tests for save, highlight, search and export flows
-- [ ] 11. Add a local dev server and a production build that runs fully offline
+- [x] 11. Add a local dev server and a production build that runs fully offline
 - [ ] 12. Write the README with how to run it and how to turn it into an Obsidian/browser plugin
