@@ -1,0 +1,10 @@
+{
+  "name": "ReadingRoom",
+  "short_name": "ReadingRoom",
+  "description": "Local-first reading list with highlights, notes and export",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": []
+}

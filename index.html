@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#1a1a2e">
 <title>ReadingRoom</title>
 <link rel="stylesheet" href="/src/ui/styles.css">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="description" content="Local-first reading list with highlights, notes and export">
 </head>
 <body>
 <div id="app">
@@ -35,5 +37,10 @@
   </div>
 </div>
 <script type="module" src="/src/ui/main.ts"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
+</script>
 </body>
 </html>
