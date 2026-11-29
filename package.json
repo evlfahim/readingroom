@@ -16,6 +16,7 @@
   "license": "MIT",
   "type": "module",
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@types/web": "^0.0.367",
     "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.8",
