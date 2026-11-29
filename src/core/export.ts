@@ -78,7 +78,12 @@ export function exportToOPML(data: ReadingRoomData): string {
       `created="${esc(a.createdAt)}"`,
     ].filter(Boolean).join(' ');
     const children = d.highlights.filter((h) => h.articleId === a.id)
-      .map((h) => `<outline text="${esc(h.quote)}" type="highlight" color="${esc(h.color)}"></outline>`)
+      .map((h) => {
+        const note = h.note ? ` note="${esc(h.note)}"` : '';
+        return `<outline text="${esc(h.quote)}" type="highlight" color="${esc(h.color)}" created="${esc(h.createdAt)}"${note}/>`;
+      })
+      .concat(d.notes.filter((n) => n.articleId === a.id)
+        .map((n) => `<outline text="${esc(n.body)}" type="note" created="${esc(n.createdAt)}" updated="${esc(n.updatedAt)}"/>`))
       .join('');
     return `<outline ${attrs}>${children}</outline>`;
   }).join('\n');
@@ -93,6 +98,7 @@ function attr(tag: string, name: string): string | undefined {
 export function importFromOPML(text: string): ReadingRoomData {
   const articles: Article[] = [];
   const highlights: ReturnType<typeof validateHighlight>[] = [];
+  const notes: ReturnType<typeof validateNote>[] = [];
   const tags: Tag[] = [];
   const tagIdByName = new Map<string, string>();
   const now = new Date().toISOString();
@@ -144,25 +150,39 @@ export function importFromOPML(text: string): ReadingRoomData {
       id, title, url, status, progress: Number.isFinite(progress) ? progress : 0,
       tags: tagIds, createdAt: created, updatedAt: created,
     }));
-    // Nested highlight outlines (not the top-level one).
-    const inner = raw.replace(/^<outline\b[^>]*>/, '');
+    // Nested highlight/note outlines (not the top-level one).
+    const inner = raw.replace(/^<outline\b[^>]*>/, '').replace(/<\/outline>\s*$/, '');
     const innerRe = /<outline\b[^>]*>/g;
     let im: RegExpExecArray | null;
     while ((im = innerRe.exec(inner)) !== null) {
       const tok = im[0];
-      if (tok.endsWith('/>')) continue;
-      const quote = attr(tok, 'text');
-      if (!quote) continue;
-      const color = (attr(tok, 'color') ?? 'yellow') as never;
-      try {
-        highlights.push(validateHighlight({
-          id: `hl-${Math.random().toString(36).slice(2, 10)}`,
-          articleId: id, quote, color, createdAt: created,
-        }));
-      } catch { /* skip invalid highlight */ }
+      const type = attr(tok, 'type');
+      const text = attr(tok, 'text');
+      if (!text) continue;
+      if (type === 'highlight') {
+        const color = (attr(tok, 'color') ?? 'yellow') as never;
+        const note = attr(tok, 'note');
+        try {
+          highlights.push(validateHighlight({
+            id: `hl-${Math.random().toString(36).slice(2, 10)}`,
+            articleId: id, quote: text, color,
+            note: note || undefined,
+            createdAt: attr(tok, 'created') ?? created,
+          }));
+        } catch { /* skip invalid highlight */ }
+      } else if (type === 'note') {
+        const nCreated = attr(tok, 'created') ?? created;
+        const nUpdated = attr(tok, 'updated') ?? nCreated;
+        try {
+          notes.push(validateNote({
+            id: `nt-${Math.random().toString(36).slice(2, 10)}`,
+            articleId: id, body: text, createdAt: nCreated, updatedAt: nUpdated,
+          }));
+        } catch { /* skip invalid note */ }
+      }
     }
   }
-  return validateReadingRoomData({ articles, highlights, notes: [], tags });
+  return validateReadingRoomData({ articles, highlights, notes, tags });
 }
 
 // ---- Pocket-style JSON ----

@@ -54,6 +54,11 @@ describe('OPML round-trip', () => {
     expect(back.highlights).toHaveLength(1);
     expect(back.highlights[0]!.quote).toBe('A great quote');
     expect(back.highlights[0]!.color).toBe('green');
+    expect(back.highlights[0]!.note).toBe('my note');
+    expect(back.notes).toHaveLength(1);
+    expect(back.notes[0]!.body).toBe('A note');
+    expect(back.notes[0]!.createdAt).toBe('2026-01-01T02:00:00.000Z');
+    expect(back.notes[0]!.updatedAt).toBe('2026-01-01T02:00:00.000Z');
   });
 });
 
