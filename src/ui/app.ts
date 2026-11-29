@@ -1,12 +1,12 @@
 // App controller: wires the core package to the DOM.
 import { ReadingRoomStore } from '../core/storage';
 import { searchReadingRoom, SearchMatch } from '../core/search';
-import { listNotes, addNote } from '../core/notes';
-import { listHighlights, captureHighlight } from '../core/highlights';
+import { listNotes, addNote, updateNote, deleteNote } from '../core/notes';
+import { listHighlights, captureHighlight, updateHighlight, deleteHighlight } from '../core/highlights';
 import { exportToMarkdown, exportToJSON, exportToOPML, importFromJSON, importFromPocket, importFromBookmarks, importFromOPML } from '../core/export';
 import { Article, HighlightColor, ReadingRoomData, validateArticle, normalizeTagName } from '../core/model';
 import { mountArticleList } from './list-ui';
-import { mountDetail } from './detail-ui';
+import { mountDetail, renderArticleEditForm, renderHighlightEditForm, renderNoteEditForm } from './detail-ui';
 import { mountSearchResults } from './search-ui';
 import { mountExportBar, setExportStatus, downloadText } from './export-ui';
 import { escapeHtml } from './dom';
@@ -133,6 +133,99 @@ export class ReadingRoomApp {
     await this.renderDetail();
   }
 
+  async updateArticle(id: string, patch: { title?: string; url?: string; excerpt?: string }): Promise<void> {
+    const a = await this.deps.store.getArticle(id);
+    if (!a) return;
+    const next = {
+      ...a,
+      title: patch.title?.trim() || a.title,
+      url: patch.url?.trim() || a.url,
+      excerpt: patch.excerpt === undefined ? a.excerpt : (patch.excerpt.trim() || undefined),
+      updatedAt: new Date().toISOString(),
+    };
+    await this.deps.store.updateArticle(next);
+    await this.refresh();
+  }
+
+  async deleteArticle(id: string): Promise<void> {
+    await this.deps.store.deleteArticle(id);
+    if (this.selectedId === id) this.selectedId = undefined;
+    await this.refresh();
+  }
+
+  async updateHighlight(id: string, patch: { quote?: string; color?: HighlightColor; note?: string | null }): Promise<void> {
+    await updateHighlight(this.deps.store, id, patch);
+    await this.renderDetail();
+  }
+
+  async deleteHighlight(id: string): Promise<void> {
+    await deleteHighlight(this.deps.store, id);
+    await this.renderDetail();
+  }
+
+  async updateNote(id: string, body: string): Promise<void> {
+    await updateNote(this.deps.store, id, { body });
+    await this.renderDetail();
+  }
+
+  async deleteNote(id: string): Promise<void> {
+    await deleteNote(this.deps.store, id);
+    await this.renderDetail();
+  }
+
+  private async startArticleEdit(id: string): Promise<void> {
+    const head = this.deps.detailContainer.querySelector('.rr-detail-head');
+    if (!head) return;
+    const article = await this.deps.store.getArticle(id);
+    if (!article) return;
+    head.innerHTML = renderArticleEditForm(article);
+    const form = head.querySelector('form') as HTMLFormElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      await this.updateArticle(id, {
+        title: String(fd.get('title') ?? ''),
+        url: String(fd.get('url') ?? ''),
+        excerpt: String(fd.get('excerpt') ?? ''),
+      });
+    });
+    head.querySelector('.rr-cancel')?.addEventListener('click', () => { void this.renderDetail(); });
+  }
+
+  private async startHighlightEdit(id: string): Promise<void> {
+    const li = this.deps.detailContainer.querySelector(`.rr-hl[data-id="${CSS.escape(id)}"]`);
+    if (!li) return;
+    const h = await this.deps.store.getHighlight(id);
+    if (!h) return;
+    li.innerHTML = renderHighlightEditForm(h);
+    const form = li.querySelector('form') as HTMLFormElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      await this.updateHighlight(id, {
+        quote: String(fd.get('quote') ?? ''),
+        color: String(fd.get('color') ?? 'yellow') as HighlightColor,
+        note: String(fd.get('note') ?? '') || null,
+      });
+    });
+    li.querySelector('.rr-cancel')?.addEventListener('click', () => { void this.renderDetail(); });
+  }
+
+  private async startNoteEdit(id: string): Promise<void> {
+    const li = this.deps.detailContainer.querySelector(`.rr-note-card[data-id="${CSS.escape(id)}"]`);
+    if (!li) return;
+    const n = await this.deps.store.getNote(id);
+    if (!n) return;
+    li.innerHTML = renderNoteEditForm(n);
+    const form = li.querySelector('form') as HTMLFormElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      await this.updateNote(id, String(fd.get('body') ?? ''));
+    });
+    li.querySelector('.rr-cancel')?.addEventListener('click', () => { void this.renderDetail(); });
+  }
+
   async exportData(format: 'markdown' | 'json' | 'opml'): Promise<void> {
     const data = await this.deps.store.exportAll();
     const stamp = new Date().toISOString().slice(0, 10);
@@ -189,6 +282,26 @@ export class ReadingRoomApp {
       if (t.classList.contains('rr-progress')) {
         const span = t.parentElement?.querySelector('span');
         if (span) span.textContent = `${t.getAttribute('value')}%`;
+      }
+    });
+
+    this.deps.detailContainer.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const id = t.dataset?.id;
+      if (t.classList.contains('rr-article-edit') && id) { void this.startArticleEdit(id); return; }
+      if (t.classList.contains('rr-article-delete') && id) {
+        if (confirm('Delete this article and all its highlights/notes?')) void this.deleteArticle(id);
+        return;
+      }
+      if (t.classList.contains('rr-hl-edit') && id) { void this.startHighlightEdit(id); return; }
+      if (t.classList.contains('rr-hl-delete') && id) {
+        if (confirm('Delete this highlight?')) void this.deleteHighlight(id);
+        return;
+      }
+      if (t.classList.contains('rr-note-edit') && id) { void this.startNoteEdit(id); return; }
+      if (t.classList.contains('rr-note-delete') && id) {
+        if (confirm('Delete this note?')) void this.deleteNote(id);
+        return;
       }
     });
 

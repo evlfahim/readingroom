@@ -46,3 +46,15 @@ describe('export bar UI', () => {
     expect(html).toContain('rr-import-input');
   });
 });
+
+describe('edit/delete UI', () => {
+  it('renders edit/delete buttons for article, highlights and notes', () => {
+    const html = renderDetail(article, [hl], [note], [tag]);
+    expect(html).toContain('rr-article-edit');
+    expect(html).toContain('rr-article-delete');
+    expect(html).toContain('rr-hl-edit');
+    expect(html).toContain('rr-hl-delete');
+    expect(html).toContain('rr-note-edit');
+    expect(html).toContain('rr-note-delete');
+  });
+});

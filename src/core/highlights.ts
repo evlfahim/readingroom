@@ -48,12 +48,15 @@ export async function captureHighlight(
 export async function updateHighlight(
   store: ReadingRoomStore,
   id: string,
-  patch: { color?: HighlightColor; note?: string | null },
+  patch: { quote?: string; color?: HighlightColor; note?: string | null },
 ): Promise<Highlight> {
   const existing = await store.getHighlight(id);
   if (!existing) throw new Error(`Highlight ${id} not found`);
+  const quote = patch.quote === undefined ? existing.quote : patch.quote.trim();
+  if (!quote) throw new Error('Highlight quote cannot be empty');
   const next: Highlight = {
     ...existing,
+    quote,
     color: patch.color === undefined ? existing.color : validateHighlightColor(patch.color),
     note: patch.note === undefined ? existing.note : (patch.note === null || !patch.note.trim() ? undefined : patch.note.trim()),
   };
@@ -64,4 +67,8 @@ export async function updateHighlight(
 export async function listHighlights(store: ReadingRoomStore, articleId: string): Promise<Highlight[]> {
   const all = await store.listHighlights(articleId);
   return all.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function deleteHighlight(store: ReadingRoomStore, id: string): Promise<boolean> {
+  return store.deleteHighlight(id);
 }

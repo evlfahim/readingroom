@@ -1,5 +1,5 @@
 // Article detail UI: renders one article with highlights and notes.
-import { Article, Highlight, Note, Tag } from '../core/model';
+import { Article, Highlight, Note, Tag, HIGHLIGHT_COLORS } from '../core/model';
 import { escapeHtml } from './dom';
 import { renderNotes } from './notes-ui';
 
@@ -11,11 +11,21 @@ export function renderDetail(article: Article, highlights: Highlight[], notes: N
   <li class="rr-hl rr-hl-${escapeHtml(h.color)}" data-id="${escapeHtml(h.id)}">
     <blockquote>${escapeHtml(h.quote)}</blockquote>
     ${h.note ? `<p class="rr-note">${escapeHtml(h.note)}</p>` : ''}
-    <small>${escapeHtml(h.createdAt)}</small>
+    <div class="rr-hl-actions">
+      <small>${escapeHtml(h.createdAt)}</small>
+      <button class="rr-btn rr-hl-edit" data-id="${escapeHtml(h.id)}" title="Edit highlight">Edit</button>
+      <button class="rr-btn rr-hl-delete" data-id="${escapeHtml(h.id)}" title="Delete highlight">Delete</button>
+    </div>
   </li>`).join('');
   return `
 <header class="rr-detail-head">
-  <h1>${escapeHtml(article.title)}</h1>
+  <div class="rr-detail-title-row">
+    <h1>${escapeHtml(article.title)}</h1>
+    <div class="rr-article-actions">
+      <button class="rr-btn rr-article-edit" data-id="${escapeHtml(article.id)}">Edit</button>
+      <button class="rr-btn rr-article-delete" data-id="${escapeHtml(article.id)}">Delete</button>
+    </div>
+  </div>
   <p class="rr-url"><a href="${escapeHtml(article.url)}" target="_blank" rel="noopener">${escapeHtml(article.url)}</a></p>
   ${article.excerpt ? `<p class="rr-excerpt">${escapeHtml(article.excerpt)}</p>` : ''}
   <div class="rr-detail-meta">
@@ -37,11 +47,7 @@ export function renderDetail(article: Article, highlights: Highlight[], notes: N
   <form class="rr-hl-form" data-id="${escapeHtml(article.id)}">
     <textarea name="quote" placeholder="Paste a quote to highlight…" required></textarea>
     <select name="color" title="Highlight color">
-      <option value="yellow">Yellow</option>
-      <option value="green">Green</option>
-      <option value="blue">Blue</option>
-      <option value="pink">Pink</option>
-      <option value="orange">Orange</option>
+      ${HIGHLIGHT_COLORS.map((c) => `<option value="${c}">${c.charAt(0).toUpperCase() + c.slice(1)}</option>`).join('')}
     </select>
     <input type="text" name="note" placeholder="Optional note">
     <button type="submit">Add highlight</button>
@@ -55,6 +61,45 @@ export function renderDetail(article: Article, highlights: Highlight[], notes: N
     <button type="submit">Add note</button>
   </form>
 </section>`;
+}
+
+export function renderArticleEditForm(article: Article): string {
+  return `
+<form class="rr-edit-form rr-article-edit-form" data-id="${escapeHtml(article.id)}">
+  <label>Title <input type="text" name="title" value="${escapeHtml(article.title)}" required></label>
+  <label>URL <input type="url" name="url" value="${escapeHtml(article.url)}" required></label>
+  <label>Excerpt <input type="text" name="excerpt" value="${escapeHtml(article.excerpt ?? '')}"></label>
+  <div class="rr-edit-actions">
+    <button type="submit">Save</button>
+    <button type="button" class="rr-btn rr-cancel">Cancel</button>
+  </div>
+</form>`;
+}
+
+export function renderHighlightEditForm(h: Highlight): string {
+  return `
+<form class="rr-edit-form rr-hl-edit-form" data-id="${escapeHtml(h.id)}">
+  <textarea name="quote" required>${escapeHtml(h.quote)}</textarea>
+  <select name="color">
+    ${HIGHLIGHT_COLORS.map((c) => `<option value="${c}" ${c === h.color ? 'selected' : ''}>${c.charAt(0).toUpperCase() + c.slice(1)}</option>`).join('')}
+  </select>
+  <input type="text" name="note" placeholder="Optional note" value="${escapeHtml(h.note ?? '')}">
+  <div class="rr-edit-actions">
+    <button type="submit">Save</button>
+    <button type="button" class="rr-btn rr-cancel">Cancel</button>
+  </div>
+</form>`;
+}
+
+export function renderNoteEditForm(n: Note): string {
+  return `
+<form class="rr-edit-form rr-note-edit-form" data-id="${escapeHtml(n.id)}">
+  <textarea name="body" required>${escapeHtml(n.body)}</textarea>
+  <div class="rr-edit-actions">
+    <button type="submit">Save</button>
+    <button type="button" class="rr-btn rr-cancel">Cancel</button>
+  </div>
+</form>`;
 }
 
 export function mountDetail(container: HTMLElement, article: Article, highlights: Highlight[], notes: Note[], tags: Tag[]): void {

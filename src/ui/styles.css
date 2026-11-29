@@ -78,3 +78,14 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: system
   .rr-sidebar { position: static; }
   .rr-add-form { grid-template-columns: 1fr; }
 }
+.rr-detail-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.rr-detail-title-row h1 { margin: 0; }
+.rr-article-actions, .rr-hl-actions, .rr-note-actions, .rr-edit-actions { display: flex; gap: 0.4rem; align-items: center; }
+.rr-article-actions { flex-shrink: 0; }
+.rr-hl-actions, .rr-note-actions { justify-content: space-between; margin-top: 0.25rem; }
+.rr-hl-actions .rr-btn, .rr-note-actions .rr-btn { padding: 0.2rem 0.5rem; font-size: 0.75rem; }
+.rr-edit-form { display: grid; gap: 0.4rem; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem; }
+.rr-edit-form label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.75rem; color: var(--muted); }
+.rr-edit-form input, .rr-edit-form textarea, .rr-edit-form select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 0.4rem; font-size: 0.9rem; }
+.rr-edit-form textarea { min-height: 60px; resize: vertical; }
+.rr-edit-actions button[type=submit] { background: var(--accent); border: none; color: #fff; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; font-weight: 600; }

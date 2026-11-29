@@ -7,7 +7,11 @@ export function renderNotes(notes: Note[]): string {
   return `<ul class="rr-notes-list">${notes.map((n) => `
   <li class="rr-note-card" data-id="${escapeHtml(n.id)}">
     <p>${escapeHtml(n.body)}</p>
-    <small>updated ${escapeHtml(n.updatedAt)}</small>
+    <div class="rr-note-actions">
+      <small>updated ${escapeHtml(n.updatedAt)}</small>
+      <button class="rr-btn rr-note-edit" data-id="${escapeHtml(n.id)}" title="Edit note">Edit</button>
+      <button class="rr-btn rr-note-delete" data-id="${escapeHtml(n.id)}" title="Delete note">Delete</button>
+    </div>
   </li>`).join('')}</ul>`;
 }
 
