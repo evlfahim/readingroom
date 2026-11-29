@@ -1,0 +1,1 @@
+- 2026-11-29 21:44 Step 1 done: Initialized ReadingRoom as an npm/TypeScript project with Vite, Vitest and strict tsconfig. Added a framework-free core package (src/core) with a smoke test (version + greet), npm scripts (test, test:watch, typecheck, build), and committed the passing smoke test (2/2 tests, tsc clean).
