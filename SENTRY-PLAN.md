@@ -30,7 +30,7 @@ Keep core logic (library, highlights, notes, search, export) in a framework-free
 - [x] 3. Implement a storage layer over IndexedDB with CRUD for articles, highlights and notes
 - [x] 4. Add full-text search over titles, URLs, highlights and notes with ranking
 - [x] 5. Add highlight capture with quote, color and optional note
-- [ ] 6. Add per-item notes and a global search UI
+- [x] 6. Add per-item notes and a global search UI
 - [ ] 7. Implement Markdown/JSON/OPML export and import from browser/Pocket-style exports
 - [ ] 8. Build the offline web UI (list, detail, search, export) on top of the core package
 - [ ] 9. Add Obsidian-compatible Markdown export and a thin plugin wrapper around the core package
