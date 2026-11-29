@@ -26,7 +26,7 @@ Keep core logic (library, highlights, notes, search, export) in a framework-free
 
 ## Steps
 - [x] 1. Initialize the project (npm/pnpm), add Vitest, and commit a passing smoke test
-- [ ] 2. Define the data model (Article, Highlight, Note, Tag, Status) as TypeScript types with validation
+- [x] 2. Define the data model (Article, Highlight, Note, Tag, Status) as TypeScript types with validation
 - [ ] 3. Implement a storage layer over IndexedDB with CRUD for articles, highlights and notes
 - [ ] 4. Add full-text search over titles, URLs, highlights and notes with ranking
 - [ ] 5. Add highlight capture with quote, color and optional note
