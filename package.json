@@ -2,12 +2,14 @@
   "name": "readingroom",
   "version": "0.1.0",
   "description": "Local-first reading list with highlights, notes and export",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "build": "tsc"
+    "build": "vite build",
+    "dev": "vite",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "",

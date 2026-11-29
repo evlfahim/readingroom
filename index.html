@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<title>ReadingRoom</title>
+<link rel="stylesheet" href="/src/ui/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="rr-header">
+    <h1>ReadingRoom</h1>
+    <p class="rr-tagline">Local-first reading list · highlights · notes · search</p>
+  </header>
+
+  <form id="rr-add-form" class="rr-add-form">
+    <input id="rr-add-title" type="text" placeholder="Title" required>
+    <input id="rr-add-url" type="url" placeholder="https://…" required>
+    <input id="rr-add-excerpt" type="text" placeholder="Excerpt (optional)">
+    <input id="rr-add-tags" type="text" placeholder="tags, comma separated">
+    <button type="submit">Save</button>
+  </form>
+
+  <div class="rr-layout">
+    <aside class="rr-sidebar">
+      <input id="rr-search" type="search" placeholder="Search titles, highlights, notes…" autocomplete="off">
+      <div id="rr-list" class="rr-list-container"></div>
+    </aside>
+    <main class="rr-main">
+      <div id="rr-search-results" class="rr-search-results"></div>
+      <div id="rr-detail" class="rr-detail"></div>
+      <div id="rr-export" class="rr-export"></div>
+    </main>
+  </div>
+</div>
+<script type="module" src="/src/ui/main.ts"></script>
+</body>
+</html>
