@@ -1,16 +1,18 @@
 # ReadingRoom
 
-A local-first reading list that stores articles, highlights and notes as plain,
-searchable files instead of a locked-down cloud feed. No account, no subscription,
-no required backend — everything lives in your browser's IndexedDB and can be
-exported as Markdown / JSON / OPML.
+**A local-first reading list that stores articles, highlights and notes as plain, searchable files — no account, no subscription, no cloud.**
 
-## Why it is better than what exists
+![ReadingRoom desktop](docs/screenshots/desktop.png)
 
-- **Pocket**: everything stays local and searchable — no account or subscription.
-- **Notion / Evernote**: no vendor lock-in; export is just files you own.
-- **Plain reading-list repos**: personal highlights, notes and full-text search
-  instead of a static link dump.
+![ReadingRoom mobile](docs/screenshots/mobile.png)
+
+## Why it is better than the alternatives
+
+| Tool | Problem | ReadingRoom |
+| --- | --- | --- |
+| **Pocket** | Everything lives in a closed cloud feed | Everything stays local and searchable — no account or subscription |
+| **Notion / Evernote** | Vendor lock-in; export is a messy dump | No lock-in — export is just files you own (Markdown / JSON / OPML) |
+| **Plain reading-list repos** | Static link dump | Personal highlights, notes and full-text search, not just links |
 
 ## Features
 
@@ -21,15 +23,9 @@ exported as Markdown / JSON / OPML.
 - Export to Markdown / JSON / OPML and import from browser/Pocket-style exports
 - Obsidian-compatible Markdown export (one note per article, YAML frontmatter)
 - Offline-first PWA/web UI with local storage and no required backend
+- Edit/delete for articles, highlights and notes
 
-## Tech stack
-
-TypeScript + Vite + plain web UI. Core logic lives in a framework-free TypeScript
-package (`src/core/`) with a small API; the UI (`src/ui/`) and the Obsidian plugin
-wrapper (`src/plugin/`) are thin layers on top of it. Storage is IndexedDB
-(`fake-indexeddb` in tests). Vitest for tests.
-
-## Getting started
+## Install & run
 
 ```bash
 npm install
@@ -47,6 +43,24 @@ npm run typecheck  # tsc --noEmit
 npm run build      # production build into dist/
 npm run preview    # serve the production build locally
 ```
+
+## Tests
+
+```bash
+npm test
+```
+
+Covers the data model, storage CRUD, search ranking, highlights, notes,
+export/import (Markdown/JSON/OPML/Pocket/bookmarks), Obsidian export, the UI
+controller, offline PWA assets and end-to-end save → highlight → note → search →
+export flows.
+
+## Tech stack
+
+TypeScript + Vite + plain web UI. Core logic lives in a framework-free TypeScript
+package (`src/core/`) with a small API; the UI (`src/ui/`) and the Obsidian plugin
+wrapper (`src/plugin/`) are thin layers on top of it. Storage is IndexedDB
+(`fake-indexeddb` in tests). Vitest for tests.
 
 ## Project layout
 
@@ -76,12 +90,14 @@ All data is validated on write (`src/core/model.ts`) and stored in IndexedDB
 - **Markdown**: one document with all articles, highlights and notes
 - **JSON**: full round-trip export (`importFromJSON` restores a fresh store)
 - **OPML**: nested outlines (articles → highlights → notes)
-- **Obsidian**: one `.md` note per article with YAML frontmatter (`exportToObsidianMarkdown` / `exportToObsidianVault`)
-- **Import**: JSON, Pocket-style JSON (`importFromPocket`), Netscape bookmark HTML (`importFromBookmarks`), OPML (`importFromOPML`)
+- **Obsidian**: one `.md` note per article with YAML frontmatter
+- **Import**: JSON, Pocket-style JSON (`importFromPocket`), Netscape bookmark HTML
+  (`importFromBookmarks`), OPML (`importFromOPML`)
 
-## Turning it into an Obsidian plugin
+## Turning it into a plugin
 
-The core logic is framework-free, so the same package can back an Obsidian plugin:
+The core logic is framework-free, so the same package can back an Obsidian plugin
+or a browser extension:
 
 1. `src/plugin/obsidian-plugin.ts` exports `createObsidianPlugin(store)`, which
    returns an `ObsidianPluginAPI` (addArticle, captureHighlight, addNote, search,
@@ -93,29 +109,13 @@ The core logic is framework-free, so the same package can back an Obsidian plugi
    YAML frontmatter (title, url, status, progress, tags, timestamps) so Obsidian
    can index it natively.
 
-## Turning it into a browser extension
-
-The same core package works in a browser extension:
-
-1. Import from `src/core` (or the built bundle) — no DOM or Obsidian dependency.
-2. Use `ReadingRoomStore` for persistence (IndexedDB is available in extension
-   service workers/pages) or swap in a storage adapter.
-3. Expose the UI as a popup/side panel, or call `searchReadingRoom`,
-   `captureHighlight`, `addNote`, `exportToJSON`, etc. directly from the popup.
-4. The web UI in `src/ui/` can be embedded as the extension's popup page.
+For a browser extension: import from `src/core` (or the built bundle), use
+`ReadingRoomStore` for persistence (IndexedDB is available in extension
+service workers/pages) or swap in a storage adapter, and expose the UI as a
+popup/side panel or call the core API directly.
 
 ## Offline / PWA
 
 `public/manifest.webmanifest` + `public/sw.js` give the app a manifest and a
 cache-first service worker with an offline `index.html` fallback. After the first
 load, the app works with no network.
-
-## Testing
-
-```bash
-npm test
-```
-
-Covers the data model, storage CRUD, search ranking, highlights, notes, export/import
-(Markdown/JSON/OPML/Pocket/bookmarks), Obsidian export, the UI controller, offline
-PWA assets and end-to-end save → highlight → note → search → export flows.
