@@ -25,7 +25,7 @@ TypeScript + Vite + plain web UI, local storage via IndexedDB, core logic in a f
 Keep core logic (library, highlights, notes, search, export) in a framework-free TypeScript package with a small API; wrap it as an Obsidian plugin (or browser extension) that calls the same package, so the UI is replaceable and the logic is reusable
 
 ## Steps
-- [ ] 1. Initialize the project (npm/pnpm), add Vitest, and commit a passing smoke test
+- [x] 1. Initialize the project (npm/pnpm), add Vitest, and commit a passing smoke test
 - [ ] 2. Define the data model (Article, Highlight, Note, Tag, Status) as TypeScript types with validation
 - [ ] 3. Implement a storage layer over IndexedDB with CRUD for articles, highlights and notes
 - [ ] 4. Add full-text search over titles, URLs, highlights and notes with ranking
